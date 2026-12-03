@@ -70,7 +70,7 @@ export class Server {
     });
 
     this.app.get("/api/jobs/:id", (req: Request, res: Response) => {
-      const job = this.jobCache.get(req.params.id);
+      const job = this.jobCache.get((req.params.id as string));
 
       if (!job) {
         return res.status(404).json({ error: "Job not found" });
@@ -80,12 +80,12 @@ export class Server {
     });
 
     this.app.patch("/api/jobs/:id", (req: Request, res: Response) => {
-      const job = this.jobCache.get(req.params.id);
+      const job = this.jobCache.get((req.params.id as string));
 
       if (!job) {
         return res.status(404).json({
           error: "Job not found",
-          message: `Job with id '${req.params.id}' does not exist`,
+          message: `Job with id '${(req.params.id as string)}' does not exist`,
           code: "JOB_NOT_FOUND",
         });
       }
@@ -112,7 +112,7 @@ export class Server {
         scheduledFor: newScheduledTime.toISOString(),
       };
 
-      this.jobCache.set(req.params.id, updatedJob);
+      this.jobCache.set((req.params.id as string), updatedJob);
 
       // If updated to immediate time (considering 2-second buffer) and hasn't been dispatched yet, dispatch now
       const bufferTime = new Date(now.getTime() + 2000);
@@ -128,7 +128,7 @@ export class Server {
     });
 
     this.app.delete("/api/jobs/:id", (req: Request, res: Response) => {
-      const job = this.jobCache.get(req.params.id);
+      const job = this.jobCache.get((req.params.id as string));
 
       if (!job) {
         return res.status(404).json({ error: "Job not found" });
@@ -140,7 +140,7 @@ export class Server {
 
       console.log("Cancelling job", job);
 
-      this.jobCache.set(req.params.id, {
+      this.jobCache.set((req.params.id as string), {
         ...job,
         status: "CANCELLED",
       });
